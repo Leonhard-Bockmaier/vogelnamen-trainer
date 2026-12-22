@@ -1,0 +1,114 @@
+import type { Baum } from './daten/baum.ts';
+import { RAENGE, type Daten, type Rang } from './daten/typen.ts';
+import type { Auswahl } from './lernen/auswahl.ts';
+import { RICHTUNGEN, type Richtung } from './lernen/karten.ts';
+import type { Fortschritt, Stand } from './lernen/leitner.ts';
+import type { Modus } from './lernen/sitzung.ts';
+
+export const STUFEN = ['aus', 'mitlesen', 'mitlernen'] as const;
+export type Stufe = (typeof STUFEN)[number];
+export const MODI: readonly Modus[] = ['auswahl', 'tippen', 'aufdecken'];
+export const LAENGEN = [10, 20, 50, null] as const;
+
+export interface Einstellungen {
+  richtungen: Richtung[];
+  /** Leer = automatisch */
+  modi: Modus[];
+  auswahl: Auswahl;
+  stufe: Stufe;
+  /** Abgefragte Ebenen beim Mitlernen */
+  raenge: Rang[];
+  laenge: number | null;
+  maxNeu: number;
+  nurProblemfaelle: boolean;
+}
+
+export const STANDARD: Einstellungen = {
+  richtungen: ['de-en', 'de-wiss'],
+  modi: [],
+  auswahl: { ansicht: 'taxonomie', taxa: [] },
+  stufe: 'mitlesen',
+  raenge: ['Ordnung', 'Familie'],
+  laenge: 20,
+  maxNeu: 10,
+  nurProblemfaelle: false,
+};
+
+const FORTSCHRITT = 'vogelnamen.fortschritt';
+const EINSTELLUNGEN = 'vogelnamen.einstellungen';
+
+export type Ablage = Pick<Storage, 'getItem' | 'setItem'>;
+
+const istObjekt = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+function istStand(x: unknown): x is Stand {
+  return (
+    istObjekt(x) &&
+    [1, 2, 3, 4, 5].includes(x.fach as number) &&
+    typeof x.faellig === 'string' &&
+    /^\d{4}-\d\d-\d\d$/.test(x.faellig) &&
+    typeof x.problem === 'boolean'
+  );
+}
+
+function lies(ablage: Ablage, schluessel: string): unknown {
+  const text = ablage.getItem(schluessel);
+  if (text === null) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Unlesbares nicht stillschweigend überschreiben
+    ablage.setItem(`${schluessel}.defekt`, text);
+    return undefined;
+  }
+}
+
+export function ladeFortschritt(ablage: Ablage): Fortschritt {
+  const roh = lies(ablage, FORTSCHRITT);
+  if (!istObjekt(roh) || !istObjekt(roh.karten)) return {};
+  return Object.fromEntries(Object.entries(roh.karten).filter((e): e is [string, Stand] => istStand(e[1])));
+}
+
+/** Schreibt nur diese eine Karte, damit ein zweiter Tab nichts verliert. Gibt den neuen Stand zurück. */
+export function speichereKarte(ablage: Ablage, id: string, stand: Stand): Fortschritt {
+  const karten = { ...ladeFortschritt(ablage), [id]: stand };
+  ablage.setItem(FORTSCHRITT, JSON.stringify({ version: 1, karten }));
+  return karten;
+}
+
+/** Ungültige oder veraltete Werte (z. B. umbenannte Taxa) fallen weg bzw. auf den Standard zurück. */
+export function ladeEinstellungen(ablage: Ablage, daten: Daten): Einstellungen {
+  const roh = lies(ablage, EINSTELLUNGEN);
+  if (!istObjekt(roh)) return STANDARD;
+  const aus = <T>(wert: unknown, erlaubt: readonly T[], sonst: T[]): T[] =>
+    Array.isArray(wert) ? erlaubt.filter((e) => wert.includes(e)) : sonst;
+  const eines = <T>(wert: unknown, erlaubt: readonly T[], sonst: T): T =>
+    erlaubt.includes(wert as T) ? (wert as T) : sonst;
+  const a = istObjekt(roh.auswahl) ? roh.auswahl : {};
+  return {
+    richtungen: aus(roh.richtungen, RICHTUNGEN, STANDARD.richtungen),
+    modi: aus(roh.modi, MODI, STANDARD.modi),
+    auswahl:
+      a.ansicht === 'lerngruppen'
+        ? { ansicht: 'lerngruppen', gruppen: aus(a.gruppen, [...new Set(daten.arten.map((x) => x.gruppe))], []) }
+        : { ansicht: 'taxonomie', taxa: aus(a.taxa, daten.taxa.map((t) => t.name), []) },
+    stufe: eines(roh.stufe, STUFEN, STANDARD.stufe),
+    raenge: aus(roh.raenge, RAENGE, STANDARD.raenge),
+    laenge: eines<number | null>(roh.laenge, LAENGEN, STANDARD.laenge),
+    maxNeu: Number.isInteger(roh.maxNeu) && (roh.maxNeu as number) >= 0 ? (roh.maxNeu as number) : STANDARD.maxNeu,
+    nurProblemfaelle: roh.nurProblemfaelle === true,
+  };
+}
+
+export const speichereEinstellungen = (ablage: Ablage, e: Einstellungen) =>
+  ablage.setItem(EINSTELLUNGEN, JSON.stringify(e));
+
+/** Alles, was die Screens brauchen. */
+export interface Kontext {
+  daten: Daten;
+  baum: Baum;
+  einstellungen: Einstellungen;
+  fortschritt: Fortschritt;
+  merkeKarte(id: string, stand: Stand): void;
+  merkeEinstellungen(e: Einstellungen): void;
+}
