@@ -60,7 +60,7 @@ Drei Stufen, einstellbar:
 - **Aus** – keine Taxonomie im Training.
 - **Mitlesen** (Standard) – nach der Antwort erscheint der ganze Strang der Art.
 - **Mitlernen** – wie Mitlesen, dazu eigene Karten. Die abgefragten Ebenen sind einzeln wählbar (Standard: Ordnung und Familie):
-  - Art → Taxon, z. B. „Zu welcher Familie gehört die Graugans?“
+  - Art → Taxon, z. B. „Zu welcher Familie gehört die Graugans?“; nur für Ränge mit mindestens vier Taxa, also nicht für die Unterordnung
   - Taxon wissenschaftlich ↔ deutsch, z. B. Anatidae ↔ Entenvögel; nur für Taxa mit deutschem Namen
 
 Für diese Karten gelten dieselben Antwortmodi und Leitner-Fächer. Die Frage nennt immer den Rang, weil manche Namen auf mehreren Ebenen vorkommen (Flamingos: Ordnung und Familie). Bei Art → Taxon zählt der deutsche wie der wissenschaftliche Name. Der Fortschritt eines Taxons hängt an seinem wissenschaftlichen Namen.
@@ -82,8 +82,8 @@ Standard: 1 und 2 aktiv.
 
 Alle drei wählbar, kombinierbar:
 
-- **Eintippen** – Prüfung ignoriert Groß-/Kleinschreibung, Bindestriche/Leerzeichen und Apostrophe. Alternativnamen zählen als richtig. Bei kleinem Tippfehler (Levenshtein-Abstand ≤ 2, je nach Wortlänge) gilt die Antwort als *fast richtig*: korrekte Schreibweise wird angezeigt, Karte zählt als richtig, aber ohne Aufstieg.
-- **Multiple Choice** – 4 Optionen; Ablenker sind die nächsten Verwandten (gleiche Gattung, dann Tribus, Unterfamilie usw. aufwärts), sonst beliebige Arten. Bei Taxon-Karten stammen sie vom selben Rang.
+- **Eintippen** – Prüfung ignoriert Groß-/Kleinschreibung, Bindestriche/Leerzeichen und Apostrophe. Alternativnamen zählen als richtig. Bei kleinem Tippfehler (Levenshtein-Abstand bis 1 ab 5 Buchstaben, bis 2 ab 9) gilt die Antwort als *fast richtig*: korrekte Schreibweise wird angezeigt, Karte zählt als richtig, aber ohne Aufstieg. Passt die Eingabe besser zu einer anderen Art, ist sie falsch (Blutspecht statt Buntspecht).
+- **Multiple Choice** – 4 Optionen; Ablenker sind die nächsten Verwandten (gleiche Gattung, dann Tribus, Unterfamilie usw. aufwärts), sonst beliebige Arten. Bei Taxon-Karten stammen sie möglichst vom selben Rang.
 - **Aufdecken & selbst bewerten** – Karte umdrehen, dann „Gewusst“ / „Nicht gewusst“.
 - **Automatisch** (Standard) – neue Karten per Multiple Choice, ab Fach 3 per Eintippen; Aufdecken nur bei expliziter Wahl.
 
@@ -99,14 +99,15 @@ Jede Karte (Art × Richtung bzw. Taxonomie-Karte) liegt in einem von 5 Fächern:
 | 4 | 7 Tagen |
 | 5 | 21 Tagen („sicher“) |
 
-- Richtig → ein Fach hoch. Falsch → zurück in Fach 1 und erscheint in der Sitzung nochmal.
+- Richtig → ein Fach hoch. Falsch → zurück in Fach 1 und erscheint in der Sitzung nach vier anderen Karten nochmal, bis sie sitzt.
+- Fällig wird nach Kalendertagen, nicht nach Stunden.
 - Neue Karten werden dosiert eingeführt (Standard: max. 10 neue pro Sitzung).
 
 ### Sitzung
 
 - Standardlänge 20 Karten (einstellbar: 10 / 20 / 50 / alle fälligen).
 - Reihenfolge: fällige Karten zuerst, dann neue.
-- **Filter:** nach Taxa oder Lerngruppen (siehe Gruppenauswahl) und „nur Problemfälle“ (Karten, die zuletzt falsch beantwortet wurden).
+- **Filter:** nach Taxa oder Lerngruppen (siehe Gruppenauswahl) und „nur Problemfälle“ (fällige Karten, die in ihrer letzten Sitzung beim ersten Versuch falsch waren).
 - **Freies Üben:** Gruppe auswählen und ohne Rücksicht auf Fälligkeit durchgehen; verändert die Fächer nicht.
 
 ## Screens
