@@ -1,0 +1,36 @@
+:root {
+  --hintergrund: #faf7f0;
+  --text: #24291f;
+  --akzent: #4a6b3a;
+  --sekundaer: #7a6248;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: var(--hintergrund);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #181b15;
+    --text: #e9e6dc;
+    --akzent: #9dbf87;
+    --sekundaer: #c2a988;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+h1 {
+  color: var(--akzent);
+}
+
+p {
+  color: var(--sekundaer);
+}
