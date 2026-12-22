@@ -13,13 +13,16 @@ export type Karte =
   /** Name eines Taxons übersetzen */
   | { typ: 'taxon'; id: string; taxon: Taxon; richtung: 'wiss-de' | 'de-wiss' };
 
+/** An dieser ID hängt der Lernfortschritt. */
+export const kartenId = (art: Art, richtung: Richtung) => `art:${art.deutsch}:${richtung}`;
+
 const OPTIONEN = 4;
 
 /** `raenge` nur beim Mitlernen füllen, sonst leer lassen. */
 export function baueKarten(daten: Daten, baum: Baum, arten: Art[], richtungen: Richtung[], raenge: Rang[]): Karte[] {
   const karten: Karte[] = [];
   for (const art of arten)
-    for (const richtung of richtungen) karten.push({ typ: 'name', id: `art:${art.deutsch}:${richtung}`, art, richtung });
+    for (const richtung of richtungen) karten.push({ typ: 'name', id: kartenId(art, richtung), art, richtung });
 
   const taxa = new Set<Taxon>();
   for (const rang of raenge) {

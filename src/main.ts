@@ -2,6 +2,7 @@ import daten from 'virtual:vogeldaten';
 import { baueBaum } from './daten/baum.ts';
 import { uebeFrei, type Sitzung } from './lernen/sitzung.ts';
 import {
+  ersetzeFortschritt,
   ladeEinstellungen,
   ladeFortschritt,
   speichereEinstellungen,
@@ -11,6 +12,8 @@ import {
 } from './speicher.ts';
 import './style.css';
 import { h } from './ui/dom.ts';
+import { artenliste } from './ui/artenliste.ts';
+import { einstellungenScreen } from './ui/einstellungen.ts';
 import { ergebnisScreen } from './ui/ergebnis.ts';
 import { startScreen } from './ui/start.ts';
 import { trainingScreen } from './ui/training.ts';
@@ -41,6 +44,10 @@ const kontext: Kontext = {
   merkeKarte(id, stand) {
     kontext.fortschritt = versuche(() => speichereKarte(localStorage, id, stand), { ...kontext.fortschritt, [id]: stand });
   },
+  ersetzeFortschritt(karten) {
+    kontext.fortschritt = karten;
+    versuche(() => ersetzeFortschritt(localStorage, karten), undefined);
+  },
   merkeEinstellungen(e) {
     kontext.einstellungen = e;
     versuche(() => speichereEinstellungen(localStorage, e), undefined);
@@ -66,7 +73,9 @@ function zeigeStart() {
       },
       { signal },
     );
-    return startScreen(kontext, zeigeTraining);
+    return startScreen(kontext, zeigeTraining, (ziel) =>
+      zeige(() => (ziel === 'artenliste' ? artenliste : einstellungenScreen)(kontext, zeigeStart)),
+    );
   });
 }
 

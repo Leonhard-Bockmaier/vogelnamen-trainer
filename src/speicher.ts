@@ -63,17 +63,44 @@ function lies(ablage: Ablage, schluessel: string): unknown {
   }
 }
 
+const gueltigeKarten = (karten: Record<string, unknown>): Fortschritt =>
+  Object.fromEntries(Object.entries(karten).filter((e): e is [string, Stand] => istStand(e[1])));
+
 export function ladeFortschritt(ablage: Ablage): Fortschritt {
   const roh = lies(ablage, FORTSCHRITT);
-  if (!istObjekt(roh) || !istObjekt(roh.karten)) return {};
-  return Object.fromEntries(Object.entries(roh.karten).filter((e): e is [string, Stand] => istStand(e[1])));
+  return istObjekt(roh) && istObjekt(roh.karten) ? gueltigeKarten(roh.karten) : {};
 }
+
+export const ersetzeFortschritt = (ablage: Ablage, karten: Fortschritt) =>
+  ablage.setItem(FORTSCHRITT, JSON.stringify({ version: 1, karten }));
 
 /** Schreibt nur diese eine Karte, damit ein zweiter Tab nichts verliert. Gibt den neuen Stand zurück. */
 export function speichereKarte(ablage: Ablage, id: string, stand: Stand): Fortschritt {
   const karten = { ...ladeFortschritt(ablage), [id]: stand };
-  ablage.setItem(FORTSCHRITT, JSON.stringify({ version: 1, karten }));
+  ersetzeFortschritt(ablage, karten);
   return karten;
+}
+
+const APP = 'vogelnamen-trainer';
+
+export const exportiere = (karten: Fortschritt, jetzt: Date) =>
+  JSON.stringify({ app: APP, version: 1, exportiert: jetzt.toISOString(), karten }, null, 1);
+
+/** Liest eine Sicherung. Wirft einen Fehler mit verständlicher Meldung, wenn die Datei nicht passt. */
+export function importiere(text: string): { fortschritt: Fortschritt; ungueltig: number } {
+  let roh: unknown;
+  try {
+    roh = JSON.parse(text);
+  } catch {
+    roh = undefined;
+  }
+  if (!istObjekt(roh) || roh.app !== APP || !istObjekt(roh.karten))
+    throw new Error('Das ist keine Sicherung des Vogelnamen-Trainers.');
+  if (roh.version !== 1) throw new Error('Diese Sicherung stammt aus einer neueren Version der App.');
+  const fortschritt = gueltigeKarten(roh.karten);
+  const anzahl = Object.keys(fortschritt).length;
+  if (!anzahl) throw new Error('Die Sicherung enthält keinen Lernstand.');
+  return { fortschritt, ungueltig: Object.keys(roh.karten).length - anzahl };
 }
 
 /** Ungültige oder veraltete Werte (z. B. umbenannte Taxa) fallen weg bzw. auf den Standard zurück. */
@@ -110,5 +137,6 @@ export interface Kontext {
   einstellungen: Einstellungen;
   fortschritt: Fortschritt;
   merkeKarte(id: string, stand: Stand): void;
+  ersetzeFortschritt(karten: Fortschritt): void;
   merkeEinstellungen(e: Einstellungen): void;
 }

@@ -43,7 +43,7 @@ p { margin: 0.5rem 0; }
 .leise { color: var(--leise); font-size: 0.9rem; }
 .warnung { margin: 0; padding: 0.75rem 1rem; background: var(--falsch); color: var(--hintergrund); }
 
-button, input[type='text'] {
+button, input[type='text'], input[type='search'] {
   font: inherit;
   color: inherit;
   min-height: 3rem;
@@ -91,6 +91,30 @@ legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; }
 .klapper { min-height: 2.75rem; padding: 0; border: 0; background: none; }
 .klapper::before { content: '▸'; display: inline-block; }
 .klapper[aria-expanded='true']::before { transform: rotate(90deg); }
+
+nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; padding-top: 1.25rem; border-top: 1px solid var(--linie); }
+
+/* Artenliste */
+.artenliste input[type='search'] { width: 100%; font-size: 1.05rem; }
+.filter { margin: 0.75rem 0; border-bottom: 1px solid var(--linie); }
+.arten, .faecher { margin: 0; padding: 0; list-style: none; }
+.arten details { margin: 0; border-top: 0; border-bottom: 1px solid var(--linie); }
+.arten details[open] { padding-bottom: 0.9rem; }
+.arten summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; font-weight: 400; }
+.arten summary::-webkit-details-marker { display: none; }
+.punkte { display: inline-flex; flex: none; gap: 0.3rem; }
+.punkte > span { width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 1px solid var(--akzent); }
+.punkte .fach-0 { border-color: var(--linie); }
+.punkte .fach-1 { background: color-mix(in srgb, var(--akzent) 12%, transparent); }
+.punkte .fach-2 { background: color-mix(in srgb, var(--akzent) 32%, transparent); }
+.punkte .fach-3 { background: color-mix(in srgb, var(--akzent) 54%, transparent); }
+.punkte .fach-4 { background: color-mix(in srgb, var(--akzent) 77%, transparent); }
+.punkte .fach-5 { background: var(--akzent); }
+.punkte-legende { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; }
+
+/* Einstellungen */
+.gefahr { color: var(--falsch); }
+.meldung { margin-top: 1rem; padding: 0.75rem 1rem; border: 1px solid var(--linie); border-radius: 0.75rem; background: var(--flaeche); }
 
 /* Training */
 .training { display: flex; flex-direction: column; min-height: calc(100dvh - 3rem); }

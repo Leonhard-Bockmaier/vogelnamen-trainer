@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { baueKarten, loesungen, type Karte } from '../lernen/karten.ts';
 import { uebeFrei, type Sitzung } from '../lernen/sitzung.ts';
 import { art, baum, daten, zufallMit } from '../lernen/testdaten.ts';
-import { STANDARD, type Einstellungen, type Kontext } from '../speicher.ts';
+import { exportiere, STANDARD, type Einstellungen, type Kontext } from '../speicher.ts';
+import { artenliste } from './artenliste.ts';
+import { einstellungenScreen } from './einstellungen.ts';
 import { ergebnisScreen } from './ergebnis.ts';
 import { startScreen } from './start.ts';
 import { trainingScreen } from './training.ts';
@@ -15,6 +17,7 @@ function kontext(e: Partial<Einstellungen> = {}): Kontext {
     einstellungen: { ...STANDARD, ...e },
     fortschritt: {},
     merkeKarte: (id, stand) => void (k.fortschritt = { ...k.fortschritt, [id]: stand }),
+    ersetzeFortschritt: (karten) => void (k.fortschritt = karten),
     merkeEinstellungen: (neu) => void (k.einstellungen = neu),
   };
   return k;
@@ -31,7 +34,7 @@ beforeEach(() => document.body.replaceChildren());
 describe('Startscreen', () => {
   function oeffne(k = kontext()) {
     const gestartet: Sitzung[] = [];
-    document.body.append(startScreen(k, (s) => gestartet.push(s)));
+    document.body.append(startScreen(k, (s) => gestartet.push(s), () => {}));
     return { k, gestartet };
   }
 
@@ -174,5 +177,102 @@ describe('Ergebnis', () => {
     expect(text()).toContain('Buntspecht → Dendrocopos major');
     knopf('Fehler nochmal üben').click();
     expect(geuebt[0]).toEqual([karten[0]]);
+  });
+});
+
+describe('Artenliste', () => {
+  const sichtbar = () => alle('.arten > li').filter((l) => !l.hidden).map((l) => l.querySelector('strong')!.textContent);
+  const suche = (wert: string) => {
+    const feld = document.querySelector<HTMLInputElement>('input[type=search]')!;
+    feld.value = wert;
+    feld.dispatchEvent(new Event('input'));
+  };
+
+  it('zeigt alle Arten und findet Namen, Alternativen und Taxa', () => {
+    document.body.append(artenliste(kontext(), () => {}));
+    expect(sichtbar()).toHaveLength(daten.arten.length);
+    suche('goosander');
+    expect(sichtbar()).toEqual(['Gänsesäger']);
+    suche('strigidae');
+    expect(sichtbar()).toEqual(['Uhu', 'Waldkauz', 'Waldohreule', 'Sumpfohreule']);
+    suche('gibtsnicht');
+    expect(text()).toContain('0 Arten');
+  });
+
+  it('filtert nach Gruppen, ohne die Sitzungsoptionen zu ändern', () => {
+    const k = kontext();
+    document.body.append(artenliste(k, () => {}));
+    haken('Strigiformes').click();
+    expect(sichtbar()).toHaveLength(4);
+    expect(k.einstellungen).toEqual(STANDARD);
+  });
+
+  it('zeigt den Lernstand je Richtung', () => {
+    const k = kontext();
+    k.merkeKarte('art:Uhu:de-en', { fach: 3, faellig: '2026-12-25', problem: false });
+    document.body.append(artenliste(k, () => {}));
+    const uhu = alle('.arten > li').find((l) => l.querySelector('strong')!.textContent === 'Uhu')!;
+    expect(uhu.querySelectorAll('.punkte .fach-3')).toHaveLength(1);
+    expect(uhu.textContent).toContain('Deutsch → Englisch: Fach 3');
+    expect(uhu.textContent).toContain('Deutsch → Wissenschaftlich: neu');
+  });
+});
+
+describe('Einstellungen', () => {
+  const alt = { 'art:Uhu:de-en': { fach: 3, faellig: '2026-12-25', problem: false } } as const;
+  const neu = { 'art:Star:de-en': { fach: 5, faellig: '2027-01-12', problem: false } } as const;
+  function oeffne(fortschritt: Kontext['fortschritt']) {
+    const k = kontext();
+    k.fortschritt = fortschritt;
+    document.body.append(einstellungenScreen(k, () => {}));
+    return k;
+  }
+  async function lade(inhalt: string) {
+    const feld = document.querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(feld, 'files', { value: [new File([inhalt], 's.json')] });
+    feld.dispatchEvent(new Event('change'));
+    await new Promise((r) => setTimeout(r, 10));
+  }
+
+  it('löscht erst nach Rückfrage', () => {
+    const k = oeffne(alt);
+    knopf('Lernstand zurücksetzen').click();
+    expect(k.fortschritt).toEqual(alt);
+    knopf('Abbrechen').click();
+    expect(knopf('Endgültig löschen')).toBeUndefined();
+    knopf('Lernstand zurücksetzen').click();
+    knopf('Endgültig löschen').click();
+    expect(k.fortschritt).toEqual({});
+  });
+
+  it('ersetzt vorhandenen Lernstand erst nach Rückfrage', async () => {
+    const k = oeffne(alt);
+    await lade(exportiere(neu, new Date()));
+    expect(k.fortschritt).toEqual(alt);
+    knopf('Ersetzen').click();
+    expect(k.fortschritt).toEqual(neu);
+  });
+
+  it('lädt ohne Rückfrage, wenn noch nichts gelernt ist', async () => {
+    const k = oeffne({});
+    await lade(exportiere(neu, new Date()));
+    expect(k.fortschritt).toEqual(neu);
+    expect(text()).toContain('1 Karte geladen');
+  });
+
+  it('lehnt fremde Dateien ab', async () => {
+    const k = oeffne(alt);
+    await lade('{"foo": 1}');
+    expect(text()).toContain('keine Sicherung');
+    expect(k.fortschritt).toEqual(alt);
+  });
+
+  it('ändert die Zahl neuer Karten und stellt den Standard wieder her', () => {
+    const k = oeffne(alt);
+    knopf('20').click();
+    expect(k.einstellungen.maxNeu).toBe(20);
+    knopf('Alle Optionen auf Standard').click();
+    expect(k.einstellungen).toEqual(STANDARD);
+    expect(k.fortschritt).toEqual(alt);
   });
 });

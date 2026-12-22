@@ -8,7 +8,9 @@ import { balken, h } from './dom.ts';
 import { gruppenwahl } from './gruppenwahl.ts';
 import { MODUS, RICHTUNG, STUFE } from './texte.ts';
 
-export function startScreen(kontext: Kontext, starte: (s: Sitzung) => void): HTMLElement {
+export type Ziel = 'artenliste' | 'einstellungen';
+
+export function startScreen(kontext: Kontext, starte: (s: Sitzung) => void, oeffne: (z: Ziel) => void): HTMLElement {
   const { daten, baum } = kontext;
   const uebersicht = h('section', { className: 'uebersicht' });
   const optionen = h('div', { className: 'optionen' });
@@ -123,5 +125,11 @@ export function startScreen(kontext: Kontext, starte: (s: Sitzung) => void): HTM
     h('h1', {}, 'Vogelnamen-Trainer'),
     uebersicht,
     h('details', {}, h('summary', {}, 'Sitzungsoptionen'), optionen),
+    h(
+      'nav',
+      {},
+      h('button', { type: 'button', textContent: 'Artenliste', onclick: () => oeffne('artenliste') }),
+      h('button', { type: 'button', textContent: 'Einstellungen', onclick: () => oeffne('einstellungen') }),
+    ),
   );
 }
