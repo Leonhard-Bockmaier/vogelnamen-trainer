@@ -1,11 +1,10 @@
-import { readFileSync } from 'node:fs';
+import artenCsv from '../../data/arten.csv?raw';
+import taxonomieCsv from '../../data/taxonomie.csv?raw';
 import { baueBaum } from '../daten/baum.ts';
 import { baueDaten } from '../daten/baue-daten.ts';
 
-const lies = (datei: string) => readFileSync(new URL(`../../data/${datei}`, import.meta.url), 'utf8');
-
 /** Die echten Daten: Tests laufen gegen das, was die App auch bekommt. */
-export const daten = baueDaten(lies('arten.csv'), lies('taxonomie.csv'));
+export const daten = baueDaten(artenCsv, taxonomieCsv);
 export const baum = baueBaum(daten);
 export const art = (deutsch: string) => daten.arten.find((a) => a.deutsch === deutsch)!;
 
