@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { daten } from './lernen/testdaten.ts';
-import { ladeEinstellungen, ladeFortschritt, speichereEinstellungen, speichereKarte, STANDARD, type Ablage } from './speicher.ts';
+import { exportiere, importiere, ladeEinstellungen, ladeFortschritt, speichereEinstellungen, speichereKarte, STANDARD, type Ablage } from './speicher.ts';
 
 function ablage(inhalt: Record<string, string> = {}): Ablage & { inhalt: Record<string, string> } {
   return { inhalt, getItem: (k) => inhalt[k] ?? null, setItem: (k, v) => void (inhalt[k] = v) };
@@ -25,6 +25,27 @@ describe('Fortschritt', () => {
     const a = ablage({ 'vogelnamen.fortschritt': '{kaputt' });
     expect(ladeFortschritt(a)).toEqual({});
     expect(a.inhalt['vogelnamen.fortschritt.defekt']).toBe('{kaputt');
+  });
+});
+
+describe('Sicherung', () => {
+  it('übersteht Export und Import', () => {
+    const karten = { 'art:Uhu:de-en': stand };
+    expect(importiere(exportiere(karten, new Date()))).toEqual({ fortschritt: karten, ungueltig: 0 });
+  });
+
+  it('zählt unlesbare Karten', () => {
+    const text = JSON.stringify({ app: 'vogelnamen-trainer', version: 1, karten: { gut: stand, schlecht: 1 } });
+    expect(importiere(text)).toEqual({ fortschritt: { gut: stand }, ungueltig: 1 });
+  });
+
+  it.each([
+    ['kein JSON', 'keine Sicherung'],
+    ['[]', 'keine Sicherung'],
+    ['{"app":"vogelnamen-trainer","version":2,"karten":{}}', 'neueren Version'],
+    ['{"app":"vogelnamen-trainer","version":1,"karten":{}}', 'keinen Lernstand'],
+  ])('lehnt ab: %s', (text, meldung) => {
+    expect(() => importiere(text)).toThrow(meldung);
   });
 });
 

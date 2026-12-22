@@ -116,7 +116,7 @@ Jede Karte (Art × Richtung bzw. Taxonomie-Karte) liegt in einem von 5 Fächern:
 2. **Training** – Fortschritt oben (z. B. 7/20), große Karte in der Mitte mit Frage und Lerngruppe als Hinweis (entfällt bei Taxonomie-Karten), Antwortbereich darunter. Nach der Antwort: Rückmeldung (grün/rot/gelb für *fast richtig*) mit allen drei Namen der Art und, je nach Stufe, ihrem Strang, dann „Weiter“ (Enter).
 3. **Ergebnis** – Trefferquote, Liste der falschen Antworten, „Fehler nochmal üben“.
 4. **Artenliste** – alle Arten mit drei Namen, Suchfeld (findet auch Taxa), Gruppenauswahl, Strang der Art, Fach pro Richtung als kleine Punkte.
-5. **Einstellungen** – Standardoptionen, Export/Import des Fortschritts, Fortschritt zurücksetzen.
+5. **Einstellungen** – neue Karten pro Sitzung, Optionen auf Standard setzen, Fortschritt sichern/laden/zurücksetzen. Laden ersetzt den vorhandenen Fortschritt; Ersetzen und Löschen nur nach Rückfrage. Die Sitzungsoptionen selbst merkt sich der Startscreen.
 
 ## Design
 
